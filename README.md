@@ -1,0 +1,10 @@
+# 시네뷰 CineView
+
+CGV 서울 28개 지점 · 200개 관 · 28,387석의 좌석 배치를 기반으로, 좌석별 실제 관객 시야 사진과 시야 분석(AI 시야 시뮬레이션·수치 분석·측면 단면도)을 보여주는 웹앱입니다.
+
+- 라이브: https://dokjangpa.github.io/cineview/
+- 데이터: Supabase 프로젝트 `xaazvnrcuzkmemkdgkks` (공개용 publishable key만 페이지에 포함)
+- 좌석 배치도: 2026-12-20 CGV 서울 전 지점 실제 예매 화면에서 수집
+- 로그인 후 실제 시야 사진 업로드·신고·삭제 가능
+
+`index.html` 단일 파일이 사이트 전체입니다.
