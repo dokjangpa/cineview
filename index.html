@@ -139,17 +139,10 @@
               <span id="currentSeatBadge" class="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs font-bold text-rose-200 border border-rose-500/35 shrink-0">
                 G6
               </span>
-              <span id="currentSeatZone" class="text-xs font-medium text-slate-300 truncate">중앙 명당 구역</span>
+              <span id="currentSeatZone" class="text-xs font-medium text-slate-300 truncate">중앙 구역</span>
               <span id="currentHallMeta" class="hidden sm:inline text-[11px] text-slate-500 truncate">· CGV 홍대 4관 (134석)</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <!-- Seat score (moved out of the photo overlay) -->
-              <div class="flex items-center gap-1.5 rounded-lg bg-black/40 px-2.5 py-1 border border-white/10">
-                <span class="text-[10px] text-slate-400">시야점수</span>
-                <span id="hudScore" class="text-sm font-bold text-emerald-400">94</span>
-                <span class="text-[10px] text-slate-400">/100</span>
-                <span id="hudGrade" class="text-[11px] font-semibold text-emerald-300">최고 명당</span>
-              </div>
               <!-- Mode Switcher when real photo exists -->
               <div id="viewModeSwitch" class="hidden items-center rounded-lg bg-black/40 p-0.5 border border-white/10">
                 <button id="btnShowRealPhoto" type="button" class="rounded-md px-2 py-1 text-[11px] font-semibold bg-emerald-500/25 text-emerald-200 transition-colors">실제 사진</button>
@@ -271,7 +264,7 @@
             <div id="feelingTags" class="flex flex-wrap items-center gap-1.5"></div>
 
             <p id="seatVerdict" class="rounded-xl bg-white/[0.03] px-3 py-2.5 text-xs leading-relaxed text-slate-200 border border-white/5">
-              중간 통로 바로 뒤 구역으로 시야 확보가 뛰어나고 고개 부담이 적은 명당입니다.
+              중간 통로 바로 뒤 구역으로 시야 확보가 뛰어나고 고개 부담이 적은 좌석입니다.
             </p>
 
             <div class="grid grid-cols-3 gap-2.5">
@@ -361,22 +354,10 @@
           </label>
         </div>
 
-        <!-- Author & Rating -->
-        <div class="grid grid-cols-2 gap-3">
-          <div class="flex flex-col gap-1">
-            <label for="uploadAuthorInput" class="text-[11px] font-medium text-slate-300">닉네임</label>
-            <input id="uploadAuthorInput" type="text" maxlength="16" placeholder="예: 홍대영화러" class="rounded-lg bg-black/40 px-2.5 py-2 text-xs text-white border border-white/15 focus:border-rose-500 focus:outline-none" />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label for="uploadRatingSelect" class="text-[11px] font-medium text-slate-300">체감 시야 만족도</label>
-            <select id="uploadRatingSelect" class="rounded-lg bg-black/40 px-2.5 py-2 text-xs text-amber-300 border border-white/15 focus:border-rose-500 focus:outline-none">
-              <option value="5" class="bg-slate-900">★★★★★ 최고 명당</option>
-              <option value="4" class="bg-slate-900" selected>★★★★☆ 만족</option>
-              <option value="3" class="bg-slate-900">★★★☆☆ 보통</option>
-              <option value="2" class="bg-slate-900">★★☆☆☆ 아쉬움</option>
-              <option value="1" class="bg-slate-900">★☆☆☆☆ 비추천</option>
-            </select>
-          </div>
+        <!-- Author -->
+        <div class="flex flex-col gap-1">
+          <label for="uploadAuthorInput" class="text-[11px] font-medium text-slate-300">닉네임</label>
+          <input id="uploadAuthorInput" type="text" maxlength="16" placeholder="예: 홍대영화러" class="rounded-lg bg-black/40 px-2.5 py-2 text-xs text-white border border-white/15 focus:border-rose-500 focus:outline-none" />
         </div>
 
         <!-- Review -->
@@ -882,7 +863,6 @@
             author: m.author || (isMine ? (currentNickname() || (sbSession.user.email || '').split('@')[0]) : '시네뷰 관객'),
             date: fmtDate(row.created_at),
             lens: m.lens || '1x 기본 광각',
-            rating: m.rating || 0,
             review: m.review || '',
             isSample: false,
             isDb: true,
@@ -1253,7 +1233,7 @@
           throw new Error('photos ' + insRes.status + ' ' + t.slice(0, 160));
         }
         const metaAll = readPhotoMeta();
-        metaAll[photoId] = { author: meta.author, lens: meta.lens, rating: meta.rating, review: meta.review };
+        metaAll[photoId] = { author: meta.author, lens: meta.lens, review: meta.review };
         writePhotoMeta(metaAll);
         return { photoId: photoId, path: path };
       }
@@ -1343,8 +1323,6 @@
       const currentSeatBadge = document.getElementById('currentSeatBadge');
       const currentSeatZone = document.getElementById('currentSeatZone');
       const currentHallMeta = document.getElementById('currentHallMeta');
-      const hudScore = document.getElementById('hudScore');
-      const hudGrade = document.getElementById('hudGrade');
       const distanceTag = document.getElementById('distanceTag');
       const seatVerdict = document.getElementById('seatVerdict');
       const metricFov = document.getElementById('metricFov');
@@ -1377,7 +1355,6 @@
       const uploadPreviewImg = document.getElementById('uploadPreviewImg');
       const uploadDropPlaceholder = document.getElementById('uploadDropPlaceholder');
       const uploadAuthorInput = document.getElementById('uploadAuthorInput');
-      const uploadRatingSelect = document.getElementById('uploadRatingSelect');
       const uploadReviewInput = document.getElementById('uploadReviewInput');
       const uploadConsentCheck = document.getElementById('uploadConsentCheck');
 
@@ -1535,64 +1512,41 @@
 
         const isBehindWalkway = hall.walkwayAfterRow >= 0 && seat.r === hall.walkwayAfterRow + 1;
 
-        const idealFov = hall.id === 'imax' ? 54 : 42;
-        const fovDiff = Math.abs(hFovDeg - idealFov);
-        const fovScore = Math.max(0, 100 - fovDiff * 2.1);
-
-        let tiltPenalty = 0;
-        if (tiltCenterDeg > 8) tiltPenalty = (tiltCenterDeg - 8) * 3.4;
-        else if (tiltCenterDeg < -8) tiltPenalty = (-8 - tiltCenterDeg) * 2.5;
-        if (tiltTopDeg > 32) tiltPenalty += (tiltTopDeg - 32) * 2.2;
-        const tiltScore = Math.max(0, 100 - tiltPenalty);
-
-        const axisScore = Math.max(0, 100 - offAxisDeg * 3.0);
-        const walkwayBonus = isBehindWalkway ? 3 : 0;
-
-        const rawScore = fovScore * 0.42 + tiltScore * 0.33 + axisScore * 0.25 + walkwayBonus;
-        const score = Math.round(Math.max(18, Math.min(100, rawScore)));
-
-        let grade = '주의';
-        let gradeColor = 'text-rose-400';
-        let zoneLabel = '사이드/극전열 구역';
+        let zoneLabel = '일반 구역';
         if (seat.type === 'wheelchair') {
           zoneLabel = '장애인석 (Light존)';
         } else if (seat.lightZone) {
           zoneLabel = 'Light존 앞열';
         } else if (isBehindWalkway) {
           zoneLabel = '중간 통로 바로 뒤 (탁 트인 시야)';
-        } else if (score >= 88) {
-          zoneLabel = '중앙 명당 구역';
-        } else if (score >= 74) {
-          zoneLabel = '준명당 · 쾌적 시야';
-        } else if (score >= 55) {
-          zoneLabel = offAxisDeg > 15 ? '측면 시야 구역' : (seat.r < 3 ? '앞열 몰입 구역' : '뒷열 원거리 구역');
+        } else if (offAxisDeg > 15) {
+          zoneLabel = '측면 시야 구역';
+        } else if (seat.r < 3) {
+          zoneLabel = '앞열 구역';
+        } else if (hFovDeg < 30) {
+          zoneLabel = '뒷열 원거리 구역';
         } else {
-          zoneLabel = seat.r < 2 ? '초근접 앞열 (고개 부담)' : '외곽 사선 구역';
+          zoneLabel = '중앙 구역';
         }
 
-        if (score >= 88) { grade = '최고 명당'; gradeColor = 'text-emerald-400'; }
-        else if (score >= 74) { grade = '우수 좌석'; gradeColor = 'text-sky-400'; }
-        else if (score >= 55) { grade = '보통 좌석'; gradeColor = 'text-amber-400'; }
-        else { grade = '목/시야 주의'; gradeColor = 'text-rose-400'; }
-
         let verdict = '';
-        if (isBehindWalkway && score >= 80) {
-          verdict = 'E~F열 사이 가로 통로 바로 뒤라 시야가 탁 트이고 다리 공간도 여유로운 인기 구역입니다.';
-        } else if (score >= 88) {
-          verdict = `배치도 기준 추정 시야각(${hFovDeg.toFixed(1)}°)과 고개 각도(${tiltCenterDeg >= 0 ? '+' : ''}${tiltCenterDeg.toFixed(1)}°)가 가장 균형 잡힌 핵심 명당입니다.`;
+        if (isBehindWalkway) {
+          verdict = 'E~F열 사이 가로 통로 바로 뒤라 시야가 탁 트이고 다리 공간도 여유로운 구역입니다.';
         } else if (tiltCenterDeg > 15) {
           verdict = `스크린과 가까워 올려다보는 각도(+${tiltCenterDeg.toFixed(1)}°)가 큽니다. 자막 영화 관람 시 목 피로에 유의하세요.`;
         } else if (offAxisDeg > 16) {
           verdict = `스크린 중심에서 좌우로 ${offAxisDeg.toFixed(1)}° 치우쳐 있어 사선 시야가 발생합니다.`;
         } else if (hFovDeg < 30) {
           verdict = `스크린까지 거리가 멀어 화면이 다소 작게 보이지만, 전체 구도를 편안하게 볼 수 있습니다.`;
+        } else if (tiltCenterDeg >= -6 && tiltCenterDeg <= 10 && offAxisDeg <= 12) {
+          verdict = `배치도 기준 추정 시야각(${hFovDeg.toFixed(1)}°)과 고개 각도(${tiltCenterDeg >= 0 ? '+' : ''}${tiltCenterDeg.toFixed(1)}°)가 균형 잡힌 좌석입니다.`;
         } else {
           verdict = '시야각과 고개 각도의 균형이 무난해 장시간 관람에도 큰 불편이 없는 좌석입니다.';
         }
 
         return {
           pos, scr, dist: distCenter, hFovDeg, tiltCenterDeg, tiltTopDeg,
-          offAxisDeg, score, grade, gradeColor, zoneLabel, verdict
+          offAxisDeg, zoneLabel, verdict
         };
       }
 
@@ -2000,7 +1954,7 @@
       }
 
       // --- Seat Map Rendering ---
-      function getSeatColorClass(seat, score, hasPhoto, isSelected) {
+      function getSeatColorClass(seat, hasPhoto, isSelected) {
         if (isSelected) return 'bg-rose-500 text-white border-white seat-selected font-bold';
 
         // Photo Collection Mode (Default)
@@ -2062,15 +2016,14 @@
               continue;
             }
 
-            const analysis = analyzeSeat(hall, seat);
             const hasPhoto = getSeatPhotos(hall.id, seat.id).length > 0;
             const isSelected = state.selectedId === seat.id;
 
             const btn = document.createElement('button');
             btn.type = 'button';
             const hasAdjacentPhoto = !hasPhoto && getPhotoContext(hall.id, seat.id).kind === 'adjacent';
-            btn.title = `${seat.id} · ${hasPhoto ? '실제 사진 등록됨' : (hasAdjacentPhoto ? '인접 좌석 실사 기준' : '사진 미수집 (AI 추정)')} · ${analysis.score}점`;
-            btn.className = `seat-btn relative flex items-center justify-center rounded-[5px] border shrink-0 ${seatSizeClass} ${getSeatColorClass(seat, analysis.score, hasPhoto, isSelected)} ${hasPhoto ? 'seat-has-photo' : ''}`;
+            btn.title = `${seat.id} · ${hasPhoto ? '실제 사진 등록됨' : (hasAdjacentPhoto ? '인접 좌석 실사 기준' : '사진 미수집 (AI 추정)')}`;
+            btn.className = `seat-btn relative flex items-center justify-center rounded-[5px] border shrink-0 ${seatSizeClass} ${getSeatColorClass(seat, hasPhoto, isSelected)} ${hasPhoto ? 'seat-has-photo' : ''}`;
             btn.textContent = seat.id;
 
             btn.addEventListener('click', () => {
@@ -2136,7 +2089,10 @@
 
         if (m.hFovDeg >= 32 && m.hFovDeg <= 56 && m.offAxisDeg <= 12) add('자막 한눈에', 'sky', 70);
 
-        if (tags.length < 2) add(m.score >= 74 ? '균형 잡힌 시야' : '무난한 시야', m.score >= 74 ? 'emerald' : 'sky', 30);
+        if (tags.length < 2) {
+          const balanced = m.tiltCenterDeg >= -6 && m.tiltCenterDeg <= 12 && m.offAxisDeg <= 12;
+          add(balanced ? '균형 잡힌 시야' : '무난한 시야', balanced ? 'emerald' : 'sky', 30);
+        }
 
         tags.sort((a, b) => b.priority - a.priority);
         return tags.slice(0, 3);
@@ -2163,11 +2119,6 @@
         currentSeatBadge.textContent = state.hoveredId ? `${activeSeat.id} (미리보기)` : activeSeat.id;
         currentSeatZone.textContent = m.zoneLabel;
         currentHallMeta.textContent = `· ${hall.name} (${hall.seats.length}석)`;
-
-        hudScore.textContent = m.score;
-        hudScore.className = `text-base font-bold ${m.gradeColor}`;
-        hudGrade.textContent = m.grade;
-        hudGrade.className = `text-[11px] font-semibold ${m.gradeColor}`;
 
         distanceTag.textContent = `추정 거리 ${m.dist.toFixed(1)}m`;
         seatVerdict.textContent = m.verdict;
@@ -2356,7 +2307,6 @@
         const meta = {
           author: uploadAuthorInput.value.trim() || (currentNickname() || '익명 관객'),
           lens: uploadLensSelect.value,
-          rating: parseInt(uploadRatingSelect.value, 10) || 4,
           review: uploadReviewInput.value.trim() || `${seatId} 좌석에서 직접 촬영한 시야 사진입니다.`
         };
 
@@ -2390,7 +2340,6 @@
           author: meta.author,
           date: dateStr,
           lens: meta.lens,
-          rating: meta.rating,
           review: meta.review,
           isSample: false
         });
