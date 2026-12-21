@@ -1141,6 +1141,27 @@
         } catch (e) {}
       }
 
+      // 매직링크·이메일 확인 링크로 돌아온 경우 URL 해시(#access_token=...)의 세션을 받아들인다
+      async function adoptAuthHashSession() {
+        try {
+          const h = String(location.hash || '').replace(/^#/, '');
+          if (!h || h.indexOf('access_token=') === -1) return false;
+          const p = new URLSearchParams(h);
+          const at = p.get('access_token');
+          const rt = p.get('refresh_token');
+          if (!at) return false;
+          const exp = Number(p.get('expires_in')) || 3600;
+          try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+          const r = await fetch(SB_URL + '/auth/v1/user', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + at } });
+          if (!r.ok) return false;
+          const user = await r.json();
+          if (!user || !user.id) return false;
+          saveSession({ access_token: at, refresh_token: rt, expires_at: Math.floor(Date.now() / 1000) + exp, user: user });
+          await loadOwnProfile();
+          return true;
+        } catch (e) { return false; }
+      }
+
       async function restoreSession() {
         try {
           const raw = localStorage.getItem(sbSessionKey);
@@ -2819,6 +2840,7 @@
         updateAllUI();
         if (rafId) cancelAnimationFrame(rafId);
         tick();
+        await adoptAuthHashSession();
         await restoreSession();
         updateAuthUI();
         await loadSupabaseData();
