@@ -343,20 +343,30 @@
       </div>
 
       <form id="uploadForm" class="flex flex-col gap-3.5">
-        <!-- Seat & Lens Row -->
-        <div class="grid grid-cols-2 gap-3">
-          <div class="flex flex-col gap-1">
+        <!-- Theater / Screen / Seat Row (모달 안에서 직접 선택 · 지점을 바꾸면 상영관·좌석이 실시간 연동) -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="flex flex-col gap-1 min-w-0">
+            <label for="uploadTheaterSelect" class="text-[11px] font-medium text-slate-300">영화관(지점)</label>
+            <select id="uploadTheaterSelect" class="w-full rounded-lg bg-black/40 px-2 py-2 text-xs text-white border border-white/15 focus:border-rose-500 focus:outline-none"></select>
+          </div>
+          <div class="flex flex-col gap-1 min-w-0">
+            <label for="uploadScreenSelect" class="text-[11px] font-medium text-slate-300">상영관</label>
+            <select id="uploadScreenSelect" class="w-full rounded-lg bg-black/40 px-2 py-2 text-xs text-white border border-white/15 focus:border-rose-500 focus:outline-none"></select>
+          </div>
+          <div class="flex flex-col gap-1 min-w-0">
             <label for="uploadSeatSelect" class="text-[11px] font-medium text-slate-300">좌석 번호</label>
-            <select id="uploadSeatSelect" class="rounded-lg bg-black/40 px-2.5 py-2 text-xs text-white border border-white/15 focus:border-rose-500 focus:outline-none"></select>
+            <select id="uploadSeatSelect" class="w-full rounded-lg bg-black/40 px-2 py-2 text-xs text-white border border-white/15 focus:border-rose-500 focus:outline-none"></select>
           </div>
-          <div class="flex flex-col gap-1">
-            <label for="uploadLensSelect" class="text-[11px] font-medium text-slate-300">촬영 화각</label>
-            <select id="uploadLensSelect" class="rounded-lg bg-black/40 px-2.5 py-2 text-xs text-white border border-white/15 focus:border-rose-500 focus:outline-none">
-              <option value="1x 기본 광각" class="bg-slate-900">1x 기본 광각 (권장)</option>
-              <option value="0.5x 초광각" class="bg-slate-900">0.5x 초광각</option>
-              <option value="2x 망원" class="bg-slate-900">2x 망원</option>
-            </select>
-          </div>
+        </div>
+
+        <!-- Lens -->
+        <div class="flex flex-col gap-1">
+          <label for="uploadLensSelect" class="text-[11px] font-medium text-slate-300">촬영 화각</label>
+          <select id="uploadLensSelect" class="rounded-lg bg-black/40 px-2.5 py-2 text-xs text-white border border-white/15 focus:border-rose-500 focus:outline-none">
+            <option value="1x 기본 광각" class="bg-slate-900">1x 기본 광각 (권장)</option>
+            <option value="0.5x 초광각" class="bg-slate-900">0.5x 초광각</option>
+            <option value="2x 망원" class="bg-slate-900">2x 망원</option>
+          </select>
         </div>
 
         <!-- File Dropzone -->
@@ -422,10 +432,15 @@
           <input id="authPasswordInput" type="password" autocomplete="current-password" placeholder="6자 이상" class="rounded-lg bg-black/40 px-2.5 py-2 text-xs text-white border border-white/15 focus:border-rose-500 focus:outline-none" />
         </div>
         <p id="authMessage" class="hidden rounded-lg bg-white/5 px-2.5 py-2 text-[11px] text-amber-200 border border-amber-400/25"></p>
-        <p class="text-[10px] text-slate-500 leading-relaxed">회원가입 후 받은 확인 메일의 링크를 누르면 로그인할 수 있습니다.</p>
+        <p class="text-[10px] text-slate-500 leading-relaxed">회원가입 후 받은 확인 메일의 링크를 누르면 로그인할 수 있습니다. 비밀번호 없이도 이메일로 받은 로그인 링크(매직링크)로 바로 로그인할 수 있어요.</p>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
           <button id="btnSignUp" type="button" class="rounded-xl bg-white/5 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-white/10 transition-colors">회원가입</button>
           <button id="btnSignIn" type="button" class="rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-rose-500/25 hover:bg-rose-400 transition-colors">로그인</button>
+        </div>
+        <div class="flex flex-col gap-2 pt-2 border-t border-white/10">
+          <button id="btnMagicLink" type="button" class="w-full rounded-xl bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 border border-emerald-500/35 hover:bg-emerald-500/25 transition-colors disabled:opacity-60">로그인 링크(매직링크) 메일로 받기</button>
+          <button id="btnRecoverPw" type="button" class="w-full rounded-xl bg-white/5 px-3 py-2 text-xs font-semibold text-slate-300 border border-white/10 hover:bg-white/10 transition-colors disabled:opacity-60">비밀번호 설정 / 재설정 메일 보내기</button>
+          <p class="text-[10px] text-slate-500 leading-relaxed">이메일만 입력하고 눌러 주세요. 메일로 받은 링크를 누르면 로그인(또는 새 비밀번호 설정) 화면이 열립니다.</p>
         </div>
       </div>
       <div id="authLoggedIn" class="hidden flex-col gap-3">
@@ -434,8 +449,31 @@
           <div id="authUserEmail" class="text-sm font-semibold text-white break-all"></div>
           <div id="authUserNick" class="text-[11px] text-emerald-300"></div>
         </div>
+        <div id="authAdminShortcutWrap" class="hidden">
+          <button id="btnAdminShortcut" type="button" class="w-full rounded-xl bg-emerald-500/20 px-3 py-2 text-xs font-bold text-emerald-100 border border-emerald-500/40 hover:bg-emerald-500/30 transition-colors">승인 대기 사진 보기</button>
+        </div>
+        <button id="btnOpenPasswordSetup" type="button" class="w-full rounded-xl bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 border border-white/10 hover:bg-white/10 transition-colors">비밀번호 변경 / 설정</button>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
           <button id="btnSignOut" type="button" class="rounded-xl bg-white/5 px-4 py-2 text-xs font-semibold text-rose-300 hover:bg-white/10 transition-colors">로그아웃</button>
+        </div>
+      </div>
+      <div id="authPasswordPanel" class="hidden flex-col gap-3">
+        <div>
+          <h4 id="authPasswordPanelTitle" class="text-sm font-bold text-white">새 비밀번호 설정</h4>
+          <p id="authPasswordPanelDesc" class="text-[11px] text-slate-400"></p>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="authNewPasswordInput" class="text-[11px] font-medium text-slate-300">새 비밀번호</label>
+          <input id="authNewPasswordInput" type="password" autocomplete="new-password" placeholder="6자 이상" class="rounded-lg bg-black/40 px-2.5 py-2 text-xs text-white border border-white/15 focus:border-rose-500 focus:outline-none" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="authNewPasswordConfirmInput" class="text-[11px] font-medium text-slate-300">새 비밀번호 확인</label>
+          <input id="authNewPasswordConfirmInput" type="password" autocomplete="new-password" placeholder="한 번 더 입력" class="rounded-lg bg-black/40 px-2.5 py-2 text-xs text-white border border-white/15 focus:border-rose-500 focus:outline-none" />
+        </div>
+        <p id="authPasswordMessage" class="hidden rounded-lg bg-white/5 px-2.5 py-2 text-[11px] text-amber-200 border border-amber-400/25"></p>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+          <button id="btnCancelPasswordSetup" type="button" class="rounded-xl bg-white/5 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-white/10 transition-colors">취소</button>
+          <button id="btnSavePassword" type="button" class="rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-rose-500/25 hover:bg-rose-400 transition-colors disabled:opacity-60">비밀번호 저장</button>
         </div>
       </div>
     </div>
@@ -923,7 +961,8 @@
           sbStatusText.textContent = '온라인';
           sbStatusChip.className = 'inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 border border-emerald-500/30';
           sbSeatCount.textContent = hall.seats.length + '석';
-          dbSourceText.textContent = hall.name + ' · 총 ' + hall.seats.length + '석' + (hall.screenTypeName ? ' · ' + hall.screenTypeName : '');
+          const hallTheme = getScreenTheme(hall);
+          dbSourceText.textContent = hall.name + ' · 총 ' + hall.seats.length + '석' + (hall.screenTypeName ? ' · ' + hall.screenTypeName : '') + (hallTheme ? ' · 벽면: 제보 사진 기반 추정' : '');
         } else {
           sbStatusDot.className = 'h-1.5 w-1.5 rounded-full bg-amber-400';
           sbStatusText.textContent = '오프라인';
@@ -1157,7 +1196,8 @@
         } catch (e) {}
       }
 
-      // 매직링크·이메일 확인 링크로 돌아온 경우 URL 해시(#access_token=...)의 세션을 받아들인다
+      // 매직링크·이메일 확인 링크·비밀번호 재설정 링크로 돌아온 경우 URL 해시(#access_token=...)의 세션을 받아들인다
+      let lastAuthHashType = '';
       async function adoptAuthHashSession() {
         try {
           const h = String(location.hash || '').replace(/^#/, '');
@@ -1166,6 +1206,7 @@
           const at = p.get('access_token');
           const rt = p.get('refresh_token');
           if (!at) return false;
+          lastAuthHashType = String(p.get('type') || '').toLowerCase();
           const exp = Number(p.get('expires_in')) || 3600;
           try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
           const r = await fetch(SB_URL + '/auth/v1/user', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + at } });
@@ -1223,6 +1264,89 @@
         }
         return '가입 확인 메일을 보냈습니다. 메일의 확인 링크를 누른 뒤 로그인하세요.';
       }
+
+      // --- 매직링크 · 비밀번호 설정/재설정 · 비밀번호 저장 ---
+      function authRedirectUrl() {
+        return location.origin + location.pathname;
+      }
+      async function sbSendMagicLink(email) {
+        const res = await fetch(SB_URL + '/auth/v1/otp?redirect_to=' + encodeURIComponent(authRedirectUrl()), {
+          method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, create_user: false, gotrue_meta_security: {} })
+        });
+        const j = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(j.msg || j.error_description || j.message || '로그인 링크를 보내지 못했습니다');
+      }
+      async function sbSendRecovery(email) {
+        const res = await fetch(SB_URL + '/auth/v1/recover?redirect_to=' + encodeURIComponent(authRedirectUrl()), {
+          method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, gotrue_meta_security: {} })
+        });
+        const j = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(j.msg || j.error_description || j.message || '비밀번호 재설정 메일을 보내지 못했습니다');
+      }
+      async function sbUpdatePassword(newPassword) {
+        if (!sbSession || !sbSession.access_token) throw new Error('로그인 세션이 없습니다');
+        const res = await fetch(SB_URL + '/auth/v1/user', {
+          method: 'PUT',
+          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + sbSession.access_token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: newPassword })
+        });
+        const j = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(j.msg || j.error_description || j.message || '비밀번호를 저장하지 못했습니다');
+      }
+      function showAuthPasswordPanel(mode) {
+        if (!authPasswordPanel) return;
+        authModal.classList.remove('hidden');
+        authLoggedOut.classList.add('hidden');
+        authLoggedOut.classList.remove('flex');
+        authLoggedIn.classList.add('hidden');
+        authLoggedIn.classList.remove('flex');
+        authPasswordPanel.classList.remove('hidden');
+        authPasswordPanel.classList.add('flex');
+        if (authMessage) authMessage.classList.add('hidden');
+        if (authPasswordMessage) authPasswordMessage.classList.add('hidden');
+        authNewPasswordInput.value = '';
+        authNewPasswordConfirmInput.value = '';
+        if (mode === 'recovery') {
+          if (authPasswordPanelTitle) authPasswordPanelTitle.textContent = '새 비밀번호 설정';
+          if (authPasswordPanelDesc) authPasswordPanelDesc.textContent = '비밀번호 재설정 링크로 로그인되었습니다. 새 비밀번호를 설정하면 앞으로 이메일+비밀번호로도 바로 로그인할 수 있습니다.';
+        } else {
+          if (authPasswordPanelTitle) authPasswordPanelTitle.textContent = '비밀번호 변경 / 설정';
+          if (authPasswordPanelDesc) authPasswordPanelDesc.textContent = '새 비밀번호를 입력해 저장하세요. 비밀번호가 없던 계정도 여기서 설정하면 다음부터 이메일+비밀번호로 로그인할 수 있습니다.';
+        }
+        setTimeout(function () { try { authNewPasswordInput.focus(); } catch (e) {} }, 30);
+      }
+      function hideAuthPasswordPanel() {
+        if (!authPasswordPanel) return;
+        authPasswordPanel.classList.add('hidden');
+        authPasswordPanel.classList.remove('flex');
+        updateAuthUI();
+      }
+      async function saveNewPassword() {
+        const pw = authNewPasswordInput.value;
+        const pw2 = authNewPasswordConfirmInput.value;
+        const fail = function (m) { authPasswordMessage.textContent = m; authPasswordMessage.classList.remove('hidden'); };
+        if (authPasswordMessage) authPasswordMessage.classList.add('hidden');
+        if (pw.length < 6) { fail('비밀번호는 6자 이상이어야 합니다'); return; }
+        if (pw !== pw2) { fail('두 비밀번호가 서로 다릅니다'); return; }
+        btnSavePassword.disabled = true;
+        try {
+          await sbUpdatePassword(pw);
+          authNewPasswordInput.value = '';
+          authNewPasswordConfirmInput.value = '';
+          authPasswordPanel.classList.add('hidden');
+          authPasswordPanel.classList.remove('flex');
+          updateAuthUI();
+          closeAuthModal();
+          showToast('비밀번호가 저장되었습니다 · 이제 이메일과 비밀번호로 로그인할 수 있습니다', 4200);
+        } catch (err) {
+          fail(err && err.message ? err.message : '비밀번호를 저장하지 못했습니다');
+        } finally {
+          btnSavePassword.disabled = false;
+        }
+      }
+      // --- End 매직링크 · 비밀번호 설정/재설정 ---
 
       // --- Admin Pending Review (관리자 전용: dokjangpa@gmail.com & is_admin) ---
       function isSiteAdmin() {
@@ -1371,11 +1495,14 @@
       function updateAuthUI() {
         const logged = !!(sbSession && sbSession.user);
         if (authBtnText) authBtnText.textContent = logged ? (currentNickname() || (sbSession.user.email || '').split('@')[0]) : '로그인';
+        const pwPanelOpen = !!(authPasswordPanel && !authPasswordPanel.classList.contains('hidden'));
         if (authLoggedOut && authLoggedIn) {
-          authLoggedOut.classList.toggle('hidden', logged);
-          authLoggedIn.classList.toggle('hidden', !logged);
-          if (logged) authLoggedIn.classList.add('flex'); else authLoggedIn.classList.remove('flex');
+          authLoggedOut.classList.toggle('hidden', logged || pwPanelOpen);
+          authLoggedOut.classList.toggle('flex', !logged && !pwPanelOpen);
+          authLoggedIn.classList.toggle('hidden', !logged || pwPanelOpen);
+          authLoggedIn.classList.toggle('flex', logged && !pwPanelOpen);
         }
+        if (authAdminShortcutWrap) authAdminShortcutWrap.classList.toggle('hidden', !(logged && isSiteAdmin()));
         if (logged) {
           if (authUserEmail) authUserEmail.textContent = sbSession.user.email || '';
           if (authUserNick) authUserNick.textContent = (currentNickname() ? '닉네임: ' + currentNickname() : '닉네임 미설정') + (sbSession.isAdmin ? ' · 관리자' : '');
@@ -1389,15 +1516,19 @@
         authMessage.classList.remove('hidden');
       }
       function openAuthModal() {
+        if (authPasswordPanel && !authPasswordPanel.classList.contains('hidden')) {
+          authPasswordPanel.classList.add('hidden');
+          authPasswordPanel.classList.remove('flex');
+        }
         updateAuthUI();
         if (authMessage) authMessage.classList.add('hidden');
         authModal.classList.remove('hidden');
       }
       function closeAuthModal() { authModal.classList.add('hidden'); }
 
-      async function uploadPhotoToSupabase(hall, seatId, meta) {
-        const seatDbId = SB.seatIdByLabel[seatId];
-        if (!seatDbId) throw new Error('좌석 정보를 찾지 못했습니다');
+      async function uploadPhotoToSupabase(screenId, seatDbId, meta) {
+        // 제보 모달에서 최종 선택한 상영관(screenId)과 좌석(seatDbId)으로 접수한다 (홈 화면의 state와 무관)
+        if (!screenId || !seatDbId) throw new Error('좌석 정보를 찾지 못했습니다');
         let blob = state.pendingUploadFile;
         if (!blob) {
           const fr = await fetch(state.pendingUploadDataUrl);
@@ -1553,6 +1684,8 @@
       const btnCancelUpload = document.getElementById('btnCancelUpload');
       const uploadHallSubtitle = document.getElementById('uploadHallSubtitle');
       const uploadForm = document.getElementById('uploadForm');
+      const uploadTheaterSelect = document.getElementById('uploadTheaterSelect');
+      const uploadScreenSelect = document.getElementById('uploadScreenSelect');
       const uploadSeatSelect = document.getElementById('uploadSeatSelect');
       const uploadLensSelect = document.getElementById('uploadLensSelect');
       const uploadFileInput = document.getElementById('uploadFileInput');
@@ -1578,6 +1711,19 @@
       const authUserEmail = document.getElementById('authUserEmail');
       const authUserNick = document.getElementById('authUserNick');
       const btnSignOut = document.getElementById('btnSignOut');
+      const btnMagicLink = document.getElementById('btnMagicLink');
+      const btnRecoverPw = document.getElementById('btnRecoverPw');
+      const btnOpenPasswordSetup = document.getElementById('btnOpenPasswordSetup');
+      const btnAdminShortcut = document.getElementById('btnAdminShortcut');
+      const authAdminShortcutWrap = document.getElementById('authAdminShortcutWrap');
+      const authPasswordPanel = document.getElementById('authPasswordPanel');
+      const authPasswordPanelTitle = document.getElementById('authPasswordPanelTitle');
+      const authPasswordPanelDesc = document.getElementById('authPasswordPanelDesc');
+      const authNewPasswordInput = document.getElementById('authNewPasswordInput');
+      const authNewPasswordConfirmInput = document.getElementById('authNewPasswordConfirmInput');
+      const authPasswordMessage = document.getElementById('authPasswordMessage');
+      const btnSavePassword = document.getElementById('btnSavePassword');
+      const btnCancelPasswordSetup = document.getElementById('btnCancelPasswordSetup');
       const btnReportPhoto = document.getElementById('btnReportPhoto');
       const reportModal = document.getElementById('reportModal');
       const btnCloseReportModal = document.getElementById('btnCloseReportModal');
@@ -1918,6 +2064,174 @@
         }
       }
 
+      // --- 상영관별 벽면 테마 (제보 실사 사진에서 추정한 벽면 톤·질감·조명) ---
+      // 새 제보 사진으로 다른 상영관 벽면을 반영할 때는 SCREEN_THEMES에 항목만 추가하면 된다.
+      //  1) 'screen:<screens.id>' 키로 먼저 매칭  2) 없으면 'name:<지점|상영관>' 키로 매칭
+      //  (해당 상영관 외 다른 관에는 적용되지 않는다)
+      const SCREEN_THEMES = {
+        // CGV 신촌아트레온 7관 — 2026-12-30 승인 제보 사진(I13 좌석, 익명 관객) 기반 추정
+        //  · 오른쪽 벽: 세로 골(리브)이 있는 따뜻한 브라운 흡음 패브릭 패널 + 상단 벽등 + 블랙 서라운드 스피커 2개
+        //  · 왼쪽 벽: 어두운 회갈색 사각 방음 패널(격자 퀼팅) + 벽 상단 웜톤 벽등 4개 연속
+        //  · 천장: 어두운 차콜에 노출 원형 덕트 2줄
+        //  · 좌석: 짙은 에스프레소 브라운 가죽 시트
+        'screen:64': {
+          label: '신촌아트레온 7관 · 제보 사진 기반 벽면 추정',
+          ceiling: { far: [12, 10, 9], near: [30, 25, 22] },
+          floor: { far: [10, 8, 7], near: [26, 21, 18] },
+          leftWall: { far: [38, 33, 30], near: [64, 54, 45], line: 'rgba(12, 10, 9, 0.55)', pattern: 'quilt' },
+          rightWall: { far: [70, 46, 32], near: [128, 88, 60], line: 'rgba(36, 22, 14, 0.55)', pattern: 'ribbed' },
+          seatBack: [60, 37, 25],
+          seatTop: [112, 76, 52],
+          leftSconceCount: 4,
+          leftSconceZ0: 0.35,
+          leftSconceZ1: 1.9,
+          rightSconceZ: 0.32,
+          speakers: [{ z: 0.62, yf: 0.86 }, { z: 0.3, yf: 0.64 }],
+          ducts: [{ x0: -1.3, x1: -0.55 }, { x0: 0.7, x1: 1.35 }]
+        }
+      };
+      function getScreenTheme(hall) {
+        if (!hall) return null;
+        if (hall.dbScreenId != null && SCREEN_THEMES['screen:' + hall.dbScreenId]) return SCREEN_THEMES['screen:' + hall.dbScreenId];
+        const norm = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
+        return SCREEN_THEMES['name:' + norm(hall.theaterName) + '|' + norm(hall.screenName)] || null;
+      }
+      function rgbMix(a, b, t) {
+        const k = Math.max(0, Math.min(1, t));
+        const f = (i) => Math.round(a[i] + (b[i] - a[i]) * k);
+        return 'rgb(' + f(0) + ',' + f(1) + ',' + f(2) + ')';
+      }
+      function renderThemedRoom(ctx, hall, theme, cam, w, h, roomHalfW, roomCeilY, scr) {
+        const zLimit = Math.min(cam.z - 0.35, hall.frontDist + hall.rows * hall.rowPitch + hall.walkwayDepth + 2.0);
+        if (!(zLimit > 0.1)) return;
+        const N = 28;
+        const seg = zLimit / N;
+        const quad = (pts, fill, stroke, lw) => drawPoly3D(ctx, pts, cam, w, h, fill, stroke || null, lw || 1);
+
+        // 1) 천장 · 바닥 (먼 곳 z=0 → 가까운 곳 순서)
+        for (let i = 0; i < N; i++) {
+          const z0 = i * seg, z1 = (i + 1) * seg;
+          const t = (i + 0.5) / N;
+          quad([[-roomHalfW, roomCeilY, z0], [roomHalfW, roomCeilY, z0], [roomHalfW, roomCeilY, z1], [-roomHalfW, roomCeilY, z1]], rgbMix(theme.ceiling.far, theme.ceiling.near, t));
+          quad([[-roomHalfW, 0, z0], [roomHalfW, 0, z0], [roomHalfW, 0, z1], [-roomHalfW, 0, z1]], rgbMix(theme.floor.far, theme.floor.near, t));
+        }
+        // 2) 좌우 벽: 3단 밴드로 상단 벽등 쪽이 밝아지는 그라데이션 표현
+        const bands = [0, 0.45, 0.78, 1.0];
+        for (let i = 0; i < N; i++) {
+          const z0 = i * seg, z1 = (i + 1) * seg;
+          const t = (i + 0.5) / N;
+          for (const side of [-1, 1]) {
+            const x = side * roomHalfW;
+            const wall = side < 0 ? theme.leftWall : theme.rightWall;
+            for (let b = 0; b < bands.length - 1; b++) {
+              const y0 = bands[b] * roomCeilY, y1 = bands[b + 1] * roomCeilY;
+              const lift = (b / (bands.length - 1)) * 0.32 + t * 0.16;
+              quad([[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]], rgbMix(wall.far, wall.near, t * 0.72 + lift));
+            }
+          }
+        }
+        // 3) 오른쪽 벽: 세로 골(리브) 흡음 패널
+        const rw = theme.rightWall;
+        if (rw.pattern === 'ribbed') {
+          const gap = 0.17;
+          for (let z = gap * 0.5; z < zLimit; z += gap) {
+            const a = project3D(roomHalfW, 0, z, cam, w, h);
+            const b = project3D(roomHalfW, roomCeilY, z, cam, w, h);
+            if (a && b) {
+              ctx.strokeStyle = rw.line;
+              ctx.lineWidth = Math.max(1, Math.min(4, a.scale * 0.022));
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            }
+            const c = project3D(roomHalfW, 0, z + gap * 0.5, cam, w, h);
+            const d = project3D(roomHalfW, roomCeilY, z + gap * 0.5, cam, w, h);
+            if (c && d) {
+              ctx.strokeStyle = 'rgba(255, 214, 170, 0.10)';
+              ctx.lineWidth = Math.max(1, Math.min(3, c.scale * 0.016));
+              ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+            }
+          }
+        }
+        // 4) 왼쪽 벽: 사각 방음 패널 격자(퀼팅)
+        const lw = theme.leftWall;
+        if (lw.pattern === 'quilt') {
+          const gapZ = 0.95;
+          for (let z = gapZ; z < zLimit; z += gapZ) {
+            const a = project3D(-roomHalfW, 0, z, cam, w, h);
+            const b = project3D(-roomHalfW, roomCeilY, z, cam, w, h);
+            if (!a || !b) continue;
+            ctx.strokeStyle = lw.line;
+            ctx.lineWidth = Math.max(1, Math.min(2.5, a.scale * 0.02));
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+          ctx.strokeStyle = lw.line;
+          ctx.lineWidth = 1;
+          for (let k = 1; k <= 7; k++) {
+            const y = (k / 8) * roomCeilY;
+            ctx.beginPath();
+            let started = false;
+            for (let i = 0; i <= N; i++) {
+              const p = project3D(-roomHalfW, y, i * seg, cam, w, h);
+              if (!p) { started = false; continue; }
+              if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        }
+        // 5) 천장 노출 덕트
+        for (const dc of theme.ducts || []) {
+          const yDuct = roomCeilY - 0.16;
+          for (let i = 0; i < N; i++) {
+            const z0 = i * seg, z1 = (i + 1) * seg;
+            const t = (i + 0.5) / N;
+            quad([[dc.x0, yDuct, z0], [dc.x1, yDuct, z0], [dc.x1, yDuct, z1], [dc.x0, yDuct, z1]], rgbMix([52, 50, 52], [150, 148, 150], t * 0.85));
+          }
+          for (let z = 0.22; z < zLimit; z += 0.45) {
+            const a = project3D(dc.x0, yDuct, z, cam, w, h);
+            const b = project3D(dc.x1, yDuct, z, cam, w, h);
+            if (!a || !b) continue;
+            ctx.strokeStyle = 'rgba(20, 19, 20, 0.55)';
+            ctx.lineWidth = Math.max(1, Math.min(2.5, a.scale * 0.02));
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+        // 6) 오른쪽 벽 블랙 서라운드 스피커
+        for (const sp of theme.speakers || []) {
+          const yC = sp.yf * roomCeilY;
+          const z0 = Math.max(0.05, sp.z - 0.26), z1 = sp.z + 0.26;
+          const y0 = yC - 0.3, y1 = yC + 0.3;
+          const xFace = roomHalfW - 0.32;
+          if (!quad([[xFace, y0, z0], [xFace, y1, z0], [xFace, y1, z1], [xFace, y0, z1]], '#0b0b0e', 'rgba(255,255,255,0.10)', 1)) continue;
+          quad([[xFace, y0, z1], [roomHalfW, y0, z1], [roomHalfW, y1, z1], [xFace, y1, z1]], '#17171b');
+          quad([[xFace, y1, z0], [roomHalfW, y1, z0], [roomHalfW, y1, z1], [xFace, y1, z1]], '#1d1d22');
+        }
+        // 7) 벽등 (웜톤 글로우)
+        const drawSconce = (x, y, z, size) => {
+          const p = project3D(x, y, z, cam, w, h);
+          if (!p) return;
+          const r = Math.max(10, Math.min(190, p.scale * size));
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+          g.addColorStop(0, 'rgba(255, 238, 205, 0.95)');
+          g.addColorStop(0.18, 'rgba(255, 196, 120, 0.62)');
+          g.addColorStop(0.55, 'rgba(255, 150, 70, 0.20)');
+          g.addColorStop(1, 'rgba(255, 140, 60, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+          const bw = Math.max(3, p.scale * 0.12), bh = Math.max(5, p.scale * 0.26);
+          ctx.fillStyle = 'rgba(255, 244, 220, 0.95)';
+          ctx.fillRect(p.x - bw / 2, p.y - bh / 2, bw, bh);
+        };
+        const lampY = Math.min(roomCeilY - 0.55, scr.topY + 0.55);
+        if (theme.leftSconceCount) {
+          for (let i = 0; i < theme.leftSconceCount; i++) {
+            const z = theme.leftSconceZ0 + (theme.leftSconceZ1 - theme.leftSconceZ0) * (i / Math.max(1, theme.leftSconceCount - 1));
+            drawSconce(-roomHalfW + 0.05, lampY, z, 0.85);
+          }
+        }
+        if (theme.rightSconceZ != null) {
+          drawSconce(roomHalfW - 0.08, Math.min(roomCeilY - 0.35, scr.topY + 1.35), theme.rightSconceZ, 1.0);
+        }
+      }
+
       function renderFirstPersonView() {
         const rect = viewCanvas.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
@@ -1943,9 +2257,15 @@
         const roomBackZ = hall.frontDist + hall.rows * hall.rowPitch + hall.walkwayDepth + 2.0;
 
         // Walls & Ceiling
-        drawPoly3D(vCtx, [[-roomHalfW, roomCeilY, 0], [roomHalfW, roomCeilY, 0], [roomHalfW, roomCeilY, roomBackZ], [-roomHalfW, roomCeilY, roomBackZ]], cam, w, h, '#07090f', 'rgba(255,255,255,0.03)', 1);
-        drawPoly3D(vCtx, [[-roomHalfW, 0, 0], [-roomHalfW, roomCeilY, 0], [-roomHalfW, roomCeilY, roomBackZ], [-roomHalfW, hall.rows * hall.rowRise, roomBackZ]], cam, w, h, '#0b0e17', 'rgba(255,255,255,0.04)', 1);
-        drawPoly3D(vCtx, [[roomHalfW, 0, 0], [roomHalfW, roomCeilY, 0], [roomHalfW, roomCeilY, roomBackZ], [roomHalfW, hall.rows * hall.rowRise, roomBackZ]], cam, w, h, '#0b0e17', 'rgba(255,255,255,0.04)', 1);
+        const theme = getScreenTheme(hall);
+        if (theme) {
+          // 제보 사진으로 추정한 상영관 벽면 테마 (해당 상영관 전용)
+          renderThemedRoom(vCtx, hall, theme, cam, w, h, roomHalfW, roomCeilY, scr);
+        } else {
+          drawPoly3D(vCtx, [[-roomHalfW, roomCeilY, 0], [roomHalfW, roomCeilY, 0], [roomHalfW, roomCeilY, roomBackZ], [-roomHalfW, roomCeilY, roomBackZ]], cam, w, h, '#07090f', 'rgba(255,255,255,0.03)', 1);
+          drawPoly3D(vCtx, [[-roomHalfW, 0, 0], [-roomHalfW, roomCeilY, 0], [-roomHalfW, roomCeilY, roomBackZ], [-roomHalfW, hall.rows * hall.rowRise, roomBackZ]], cam, w, h, '#0b0e17', 'rgba(255,255,255,0.04)', 1);
+          drawPoly3D(vCtx, [[roomHalfW, 0, 0], [roomHalfW, roomCeilY, 0], [roomHalfW, roomCeilY, roomBackZ], [roomHalfW, hall.rows * hall.rowRise, roomBackZ]], cam, w, h, '#0b0e17', 'rgba(255,255,255,0.04)', 1);
+        }
 
         renderMovieTexture(state.time);
         drawScreenMesh(vCtx, hall, scr, cam, w, h);
@@ -1956,8 +2276,10 @@
         for (let r = 0; r < activeSeat.r; r++) {
           const rowSeats = hall.seats.filter((s) => s.r === r);
           const depthShade = Math.max(0.28, 1 - (activeSeat.r - r) * 0.075);
-          const seatFill = `rgb(${Math.round(42 * depthShade)}, ${Math.round(16 * depthShade)}, ${Math.round(24 * depthShade)})`;
-          const seatTop = `rgb(${Math.round(78 * depthShade)}, ${Math.round(26 * depthShade)}, ${Math.round(38 * depthShade)})`;
+          const sbBack = theme ? theme.seatBack : [42, 16, 24];
+          const sbTop = theme ? theme.seatTop : [78, 26, 38];
+          const seatFill = `rgb(${Math.round(sbBack[0] * depthShade)}, ${Math.round(sbBack[1] * depthShade)}, ${Math.round(sbBack[2] * depthShade)})`;
+          const seatTop = `rgb(${Math.round(sbTop[0] * depthShade)}, ${Math.round(sbTop[1] * depthShade)}, ${Math.round(sbTop[2] * depthShade)})`;
 
           for (const s of rowSeats) {
             const sPos = getSeatCoords(hall, s);
@@ -2383,23 +2705,129 @@
       }
 
       // --- Photo Upload Modal Logic ---
+      // 제보 모달 상단에서 지점 → 상영관 → 좌석을 직접 고른다. 지점/상영관을 바꾸면 좌석 목록이 바로 연동된다.
+      const uploadSeatCache = {};
+      let uploadSeatLoadSeq = 0;
+      const uploadTarget = { dbMode: false, theaterId: null, screenId: null, theaterName: '', screenName: '', seats: [], seatIdByLabel: {} };
+
+      function compareScreens(a, b) {
+        const ka = screenOrderKey(a.name), kb = screenOrderKey(b.name);
+        if (ka[0] !== kb[0]) return ka[0] - kb[0];
+        if (ka[1] !== kb[1]) return ka[1] - kb[1];
+        return a.name.localeCompare(b.name, 'ko');
+      }
+      function fillUploadTheaterSelect(selectedTheaterId) {
+        uploadTheaterSelect.innerHTML = '';
+        SB.theaters.slice().sort((a, b) => a.id - b.id).forEach((t) => {
+          const o = document.createElement('option');
+          o.value = String(t.id);
+          o.textContent = t.name;
+          o.className = 'bg-slate-900';
+          uploadTheaterSelect.appendChild(o);
+        });
+        if (selectedTheaterId != null) uploadTheaterSelect.value = String(selectedTheaterId);
+      }
+      function fillUploadScreenSelect(theaterId, selectedScreenId) {
+        uploadScreenSelect.innerHTML = '';
+        const list = SB.screens.filter((x) => x.theater_id === Number(theaterId)).sort(compareScreens);
+        list.forEach((sc) => {
+          const o = document.createElement('option');
+          o.value = String(sc.id);
+          o.textContent = sc.name + (sc.aspect_ratio ? ' · ' + String(sc.aspect_ratio).split(' · ')[0] : '');
+          o.className = 'bg-slate-900';
+          uploadScreenSelect.appendChild(o);
+        });
+        if (selectedScreenId != null && list.some((sc) => sc.id === Number(selectedScreenId))) {
+          uploadScreenSelect.value = String(selectedScreenId);
+        } else if (list.length) {
+          uploadScreenSelect.value = String(list[0].id);
+        }
+        return list;
+      }
+      function updateUploadSubtitle() {
+        const loc = [uploadTarget.theaterName, uploadTarget.screenName].filter(Boolean).join(' ');
+        if (uploadTarget.dbMode) {
+          uploadHallSubtitle.textContent = (loc || '상영관') + ' · 상영 전 빈 스크린 사진만 · 제보 후 관리자 승인 시 전체 공개';
+        } else {
+          uploadHallSubtitle.textContent = (loc || 'CGV 홍대 4관') + ' · 상영 전 빈 스크린 사진만 · 업로드한 사진은 해당 좌석에 반영';
+        }
+      }
+      function fillUploadSeatSelect(seats, preferredLabel) {
+        uploadSeatSelect.innerHTML = '';
+        seats.forEach((s) => {
+          const o = document.createElement('option');
+          o.value = s.label;
+          o.textContent = s.label + (s.kind === 'wheelchair' ? ' (장애인석)' : '');
+          o.className = 'bg-slate-900';
+          uploadSeatSelect.appendChild(o);
+        });
+        if (preferredLabel && seats.some((s) => s.label === preferredLabel)) uploadSeatSelect.value = preferredLabel;
+      }
+      function pickDefaultUploadSeat(seats) {
+        if (!seats.length) return '';
+        const rows = Array.from(new Set(seats.map((s) => s.row_idx))).sort((a, b) => a - b);
+        const midRow = rows[Math.floor((rows.length - 1) / 2)];
+        const inRow = seats.filter((s) => s.row_idx === midRow);
+        return (inRow[Math.floor((inRow.length - 1) / 2)] || seats[0]).label;
+      }
+      async function fetchUploadScreenSeats(screenId) {
+        if (uploadSeatCache[screenId]) return uploadSeatCache[screenId];
+        const res = await sbFetch('/rest/v1/seats?select=id,label,row_idx,col_idx,x_pos,kind&screen_id=eq.' + screenId + '&order=row_idx.asc,col_idx.asc');
+        const rows = res.ok ? await res.json() : [];
+        const seats = Array.isArray(rows) ? rows : [];
+        const seatIdByLabel = {};
+        seats.forEach((r) => { seatIdByLabel[r.label] = r.id; });
+        const data = { seats: seats, seatIdByLabel: seatIdByLabel };
+        if (seats.length) uploadSeatCache[screenId] = data;
+        return data;
+      }
+      async function loadUploadScreen(screenId, preferredSeatLabel) {
+        const screen = SB.screens.find((x) => x.id === Number(screenId));
+        if (!screen) return;
+        const theater = SB.theaters.find((t) => t.id === screen.theater_id);
+        uploadTarget.dbMode = true;
+        uploadTarget.theaterId = screen.theater_id;
+        uploadTarget.screenId = screen.id;
+        uploadTarget.screenName = screen.name;
+        uploadTarget.theaterName = theater ? theater.name : '';
+        updateUploadSubtitle();
+        const seq = ++uploadSeatLoadSeq;
+        uploadSeatSelect.innerHTML = '<option value="" class="bg-slate-900">좌석 불러오는 중…</option>';
+        try {
+          const data = await fetchUploadScreenSeats(screen.id);
+          if (seq !== uploadSeatLoadSeq) return;
+          uploadTarget.seats = data.seats;
+          uploadTarget.seatIdByLabel = data.seatIdByLabel;
+          if (!data.seats.length) {
+            uploadSeatSelect.innerHTML = '<option value="" class="bg-slate-900">좌석 정보 없음</option>';
+            return;
+          }
+          const fallback = pickDefaultUploadSeat(data.seats);
+          fillUploadSeatSelect(data.seats, preferredSeatLabel && data.seatIdByLabel[preferredSeatLabel] ? preferredSeatLabel : fallback);
+        } catch (e) {
+          if (seq !== uploadSeatLoadSeq) return;
+          uploadSeatSelect.innerHTML = '<option value="" class="bg-slate-900">좌석을 불러오지 못했습니다</option>';
+        }
+      }
+      if (uploadTheaterSelect) {
+        uploadTheaterSelect.addEventListener('change', () => {
+          const tid = Number(uploadTheaterSelect.value);
+          const prevSeat = uploadSeatSelect.value;
+          const list = fillUploadScreenSelect(tid, null);
+          if (!list.length) return;
+          loadUploadScreen(list[0].id, prevSeat);
+        });
+      }
+      if (uploadScreenSelect) {
+        uploadScreenSelect.addEventListener('change', () => {
+          loadUploadScreen(Number(uploadScreenSelect.value), uploadSeatSelect.value);
+        });
+      }
+
       function openUploadModal(targetSeatId) {
         const hall = getHall();
-        const dbMode = SB.ready && !!hall.dbScreenId;
-        if (dbMode) {
-          uploadHallSubtitle.textContent = `${hall.name} · 상영 전 빈 스크린 사진만 · 제보 후 관리자 승인 시 전체 공개`;
-        } else {
-          uploadHallSubtitle.textContent = `${hall.name} · 상영 전 빈 스크린 사진만 · 업로드한 사진은 해당 좌석에 반영`;
-        }
-        uploadSeatSelect.innerHTML = '';
-        hall.seats.forEach((s) => {
-          const opt = document.createElement('option');
-          opt.value = s.id;
-          opt.textContent = `${s.id}${s.type === 'wheelchair' ? ' (장애인석)' : ''}`;
-          opt.className = 'bg-slate-900';
-          if (s.id === (targetSeatId || state.selectedId)) opt.selected = true;
-          uploadSeatSelect.appendChild(opt);
-        });
+        const dbMode = !!(SB.ready && hall.dbScreenId);
+        const wantedSeat = targetSeatId || state.selectedId;
 
         state.pendingUploadDataUrl = null;
         state.pendingUploadFile = null;
@@ -2409,6 +2837,34 @@
         uploadDropPlaceholder.classList.remove('hidden');
         uploadReviewInput.value = '';
         if (uploadConsentCheck) uploadConsentCheck.checked = false;
+
+        uploadTarget.dbMode = dbMode;
+        uploadSeatLoadSeq++;
+        if (dbMode) {
+          uploadTheaterSelect.disabled = false;
+          uploadScreenSelect.disabled = false;
+          fillUploadTheaterSelect(hall.theaterId);
+          fillUploadScreenSelect(hall.theaterId, hall.dbScreenId);
+          uploadTarget.theaterId = hall.theaterId;
+          uploadTarget.screenId = hall.dbScreenId;
+          uploadTarget.theaterName = hall.theaterName || '';
+          uploadTarget.screenName = hall.screenName || '';
+          updateUploadSubtitle();
+          // 현재 홈에서 보고 있던 지점·상영관·좌석을 기본값으로 미리 선택
+          fillUploadSeatSelect([{ label: wantedSeat, kind: 'normal' }], wantedSeat);
+          loadUploadScreen(hall.dbScreenId, wantedSeat);
+        } else {
+          // 오프라인 폴백: 내장 상영관 기준
+          uploadTheaterSelect.innerHTML = '<option value="local" class="bg-slate-900">' + hall.name + '</option>';
+          uploadScreenSelect.innerHTML = '<option value="local" class="bg-slate-900">' + hall.name + '</option>';
+          uploadTarget.theaterName = hall.name;
+          uploadTarget.screenName = '';
+          uploadTarget.seats = hall.seats;
+          uploadTarget.seatIdByLabel = {};
+          hall.seats.forEach((s) => { uploadTarget.seatIdByLabel[s.id] = null; });
+          fillUploadSeatSelect(hall.seats, wantedSeat);
+          updateUploadSubtitle();
+        }
         uploadModal.classList.remove('hidden');
       }
 
@@ -2509,6 +2965,7 @@
         if (uploadForm.dataset.busy === '1') return;
         const hall = getHall();
         const seatId = uploadSeatSelect.value;
+        if (!seatId) { showToast('좌석을 선택해 주세요'); return; }
         const key = `${hall.id}:${seatId}`;
 
         const now = new Date();
@@ -2519,24 +2976,35 @@
           review: uploadReviewInput.value.trim() || `${seatId} 좌석에서 직접 촬영한 시야 사진입니다.`
         };
 
-        const dbMode = SB.ready && !!hall.dbScreenId;
+        const dbMode = !!(SB.ready && uploadTarget.dbMode && uploadTarget.screenId);
         if (dbMode) {
-          // 회원·비회원 모두 DB로 제보 → status = 'pending' (승인 전까지 일반 화면에 노출되지 않음)
+          // 제보 모달에서 최종 선택한 상영관·좌석으로 제보 → status = 'pending' (승인 전까지 일반 화면에 노출되지 않음)
+          const seatDbId = uploadTarget.seatIdByLabel[seatId];
+          if (!seatDbId) { showToast('선택한 좌석 정보를 찾지 못했습니다 · 다시 선택해 주세요'); return; }
+          const targetScreenId = uploadTarget.screenId;
+          const targetTheaterName = uploadTarget.theaterName;
+          const targetScreenName = uploadTarget.screenName;
           uploadForm.dataset.busy = '1';
           try {
-            await uploadPhotoToSupabase(hall, seatId, meta);
+            await uploadPhotoToSupabase(targetScreenId, seatDbId, meta);
             SB.signedCache = {};
+            const sameScreen = !!(hall.dbScreenId && hall.dbScreenId === targetScreenId);
+            if (sameScreen) {
+              state.selectedId = seatId;
+              state.preferAiView = false;
+              state.photoIdx = 0;
+            }
             await loadSupabasePhotos();
-            state.selectedId = seatId;
-            state.preferAiView = false;
-            state.photoIdx = 0;
+            await refreshAdminPending();
             closeUploadModal();
-            updateAllUI();
-            showToast('제보가 접수되었어요! 관리자 검토 및 승인 후 사이트에 반영됩니다.', 5000);
+            if (sameScreen) updateAllUI();
+            const locText = [targetTheaterName, targetScreenName, seatId].filter(Boolean).join(' ');
+            showToast(`제보가 접수되었어요! (${locText}) · 관리자 검토 및 승인 후 사이트에 반영됩니다.`, 5000);
             return;
           } catch (err) {
             if (window.console) console.warn('[CineView] Supabase upload failed:', err);
-            showToast('업로드하지 못해 이 기기에만 저장했습니다');
+            showToast('업로드하지 못했습니다 · 잠시 후 다시 시도해 주세요', 3200);
+            return;
           } finally {
             uploadForm.dataset.busy = '';
           }
@@ -2696,6 +3164,34 @@
         showToast('로그아웃되었습니다');
         closeAuthModal();
       });
+      if (btnMagicLink) btnMagicLink.addEventListener('click', async () => {
+        const email = authEmailInput.value.trim();
+        if (!email) { showAuthMessage('이메일을 입력한 뒤 눌러 주세요'); authEmailInput.focus(); return; }
+        btnMagicLink.disabled = true;
+        try {
+          showAuthMessage('로그인 링크 메일을 보내는 중…');
+          await sbSendMagicLink(email);
+          showAuthMessage('로그인 링크를 ' + email + ' 로 보냈습니다. 메일함에서 링크를 눌러 주세요. (링크는 몇 분간만 유효합니다)');
+        } catch (err) {
+          showAuthMessage(err && err.message ? err.message : '로그인 링크를 보내지 못했습니다');
+        } finally { btnMagicLink.disabled = false; }
+      });
+      if (btnRecoverPw) btnRecoverPw.addEventListener('click', async () => {
+        const email = authEmailInput.value.trim();
+        if (!email) { showAuthMessage('이메일을 입력한 뒤 눌러 주세요'); authEmailInput.focus(); return; }
+        btnRecoverPw.disabled = true;
+        try {
+          showAuthMessage('비밀번호 설정/재설정 메일을 보내는 중…');
+          await sbSendRecovery(email);
+          showAuthMessage('비밀번호 설정/재설정 링크를 ' + email + ' 로 보냈습니다. 메일의 링크를 누르면 새 비밀번호를 입력하는 화면이 열립니다.');
+        } catch (err) {
+          showAuthMessage(err && err.message ? err.message : '비밀번호 재설정 메일을 보내지 못했습니다');
+        } finally { btnRecoverPw.disabled = false; }
+      });
+      if (btnOpenPasswordSetup) btnOpenPasswordSetup.addEventListener('click', () => showAuthPasswordPanel('change'));
+      if (btnCancelPasswordSetup) btnCancelPasswordSetup.addEventListener('click', hideAuthPasswordPanel);
+      if (btnSavePassword) btnSavePassword.addEventListener('click', saveNewPassword);
+      if (btnAdminShortcut) btnAdminShortcut.addEventListener('click', () => { closeAuthModal(); openAdminModal(); });
       btnSbRefresh.addEventListener('click', async () => {
         showToast('최신 정보를 다시 불러오는 중…');
         SB.signedCache = {};
@@ -2856,12 +3352,18 @@
         updateAllUI();
         if (rafId) cancelAnimationFrame(rafId);
         tick();
-        await adoptAuthHashSession();
+        const adopted = await adoptAuthHashSession();
         await restoreSession();
         updateAuthUI();
         await loadSupabaseData();
         updateAuthUI();
         await refreshAdminPending();
+        // 비밀번호 재설정 링크(#...&type=recovery)로 돌아오면 새 비밀번호 설정 화면을 자동으로 띄운다
+        if (adopted && lastAuthHashType === 'recovery') {
+          showAuthPasswordPanel('recovery');
+        } else if (adopted && sbSession && sbSession.user) {
+          showToast('로그인되었습니다' + (sbSession.user.email ? ' · ' + sbSession.user.email : ''), 2800);
+        }
       });
     })();
   </script>
